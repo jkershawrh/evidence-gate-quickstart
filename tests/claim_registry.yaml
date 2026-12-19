@@ -32,6 +32,14 @@ claims:
     state: verified
 
   - claim: >
+      The full discipline (preregistration at startup, rejection of
+      unregistered claims, immutability, quarantine of both wrong-producer
+      and short-binding evidence, sticky falsification, journaled bars)
+      holds live over HTTP on a deployed cluster.
+    evidence: docs/evidence/2026-12-19-live-discipline.md
+    state: verified
+
+  - claim: >
       The gate can distinguish a real measurement from a fabricated one
       that quotes the right producer and source hash.
     evidence: null
