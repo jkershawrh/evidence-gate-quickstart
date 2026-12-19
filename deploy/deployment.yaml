@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: evidence-gate
+  labels:
+    app: evidence-gate
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: evidence-gate
+  template:
+    metadata:
+      labels:
+        app: evidence-gate
+    spec:
+      containers:
+        - name: gate
+          # pin by digest for any real deployment (see docs/evidence/ for the digests used in live validation)
+          image: evidence-gate:latest
+          ports:
+            - containerPort: 8080
+              name: http
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 256Mi}
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+            seccompProfile: {type: RuntimeDefault}
+          env:
+            - name: EVIDENCE_LISTEN
+              value: "0.0.0.0:8080"
+            - name: EVIDENCE_CONFIG
+              value: /etc/evidence-gate/policy.yaml
+          volumeMounts:
+            - name: config
+              mountPath: /etc/evidence-gate
+              readOnly: true
+      volumes:
+        - name: config
+          configMap: {name: evidence-gate-config}

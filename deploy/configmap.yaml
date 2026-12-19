@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: evidence-gate-config
+data:
+  policy.yaml: |
+    claims:
+      - claim_id: live-latency-p95
+        description: p95 latency of the live path (ms)
+        threshold: 500
+        direction: at_most
+        producer: live-harness-v1
+      - claim_id: live-accuracy
+        description: live classification accuracy (percent)
+        threshold: 90
+        direction: at_least
+        producer: live-harness-v1
