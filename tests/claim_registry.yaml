@@ -1,0 +1,43 @@
+# Claim registry — public claims this repo may make, and their evidence.
+
+claims:
+  - claim: >
+      No measurement is accepted against a claim that was not preregistered.
+    evidence: tests/unit/test_gate.py
+    state: verified
+
+  - claim: >
+      Acceptance criteria are immutable after registration; re-registering
+      fails and the original bar stands.
+    evidence: tests/unit/test_gate.py
+    state: verified
+
+  - claim: >
+      Falsification is sticky: later passes are counted but never erase a
+      prior falsification.
+    evidence: tests/unit/test_gate.py
+    state: verified
+
+  - claim: >
+      Evidence from a non-matching producer, or without a source binding,
+      is quarantined and visible — never counted as confirmation or
+      falsification.
+    evidence: tests/unit/test_gate.py
+    state: verified
+
+  - claim: >
+      The full discipline works over HTTP, and every decision — including
+      rejections — appears in the journal with the bar that was applied.
+    evidence: tests/integration/test_discipline.py
+    state: verified
+
+  - claim: >
+      The gate can distinguish a real measurement from a fabricated one
+      that quotes the right producer and source hash.
+    evidence: null
+    state: unverified
+    note: >
+      It cannot, and the README says so: source binding raises the cost of
+      fabrication, defeating it needs cryptographic provenance
+      (are-immutable-ledger territory). Do not present this component as
+      tamper-proof.

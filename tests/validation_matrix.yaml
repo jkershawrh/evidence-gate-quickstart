@@ -1,0 +1,36 @@
+stages:
+  - stage: stage_0_contracts
+    description: The OpenAPI contract is loadable and declares the quarantine and rejection shapes
+    evidence:
+      - tests/contracts/test_openapi_compliance.py
+    state: green
+
+  - stage: stage_2_unit
+    description: >
+      The four rules: preregistration enforcement, criteria immutability,
+      sticky falsification, producer-bound quarantine, and the journaled bar.
+    evidence:
+      - tests/unit/test_gate.py
+    state: green
+
+  - stage: stage_3_integration
+    description: >
+      The full discipline over HTTP: reject-then-register, immutability
+      (409), confirm, quarantine, sticky falsify, and the journal story.
+    evidence:
+      - tests/integration/test_discipline.py
+    state: green
+
+  - stage: stage_5_publication
+    description: README documents the env contract, states limits, and carries no credentials
+    evidence:
+      - tests/publication/test_readme.py
+    state: green
+
+  - stage: stage_4_benchmarks
+    description: >
+      Empty until a baseline exists: the gate's decision latency under load
+      is the metric that matters before any production claim.
+    evidence:
+      - tests/benchmark_rubric.yaml
+    state: red

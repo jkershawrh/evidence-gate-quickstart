@@ -1,0 +1,95 @@
+openapi: 3.0.3
+info:
+  title: Evidence Gate
+  version: 1.0.0
+  description: >
+    Pre-registered, falsification-gated evidence for automated decisions.
+    A claim must be registered with its acceptance criteria before any
+    measurement exists; measurements are evaluated against the registered
+    bar, never a retrofitted one; falsification is sticky; evidence from an
+    unregistered producer is quarantined.
+paths:
+  /api/v1/register:
+    post:
+      summary: Preregister a claim with its acceptance criteria
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [claim_id, threshold, direction, producer]
+              properties:
+                claim_id: {type: string}
+                description: {type: string}
+                threshold: {type: number}
+                direction:
+                  type: string
+                  enum: [at_least, at_most]
+                producer: {type: string}
+      responses:
+        "201":
+          description: Registered; the claim state is PREREGISTERED.
+        "409":
+          description: Already registered (criteria are immutable) or invalid direction.
+  /api/v1/measurements:
+    post:
+      summary: Submit a measurement against a preregistered claim
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [claim_id, value, producer, source_hash]
+              properties:
+                claim_id: {type: string}
+                value: {type: number}
+                producer: {type: string}
+                source_hash:
+                  type: string
+                  description: >
+                    Content hash binding the measurement to the artifact that
+                    produced it. Evidence without a binding is quarantined.
+      responses:
+        "200":
+          description: >
+            Evaluated against the registered bar; the response echoes
+            registered_threshold so the caller can see which bar was applied.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  decision: {type: string, enum: [confirmed, falsified]}
+                  registered_threshold: {type: number}
+                  falsified: {type: boolean}
+        "403":
+          description: Quarantined — producer mismatch or missing source binding.
+        "404":
+          description: Rejected — the claim is not preregistered.
+  /api/v1/claims/{claim_id}:
+    get:
+      summary: Claim status (PREREGISTERED / CONFIRMED / FALSIFIED)
+      parameters:
+        - in: path
+          name: claim_id
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: State, counts, and the registered criteria.
+        "404":
+          description: Unknown claim.
+  /api/v1/journal:
+    get:
+      summary: The decision journal (last 100 entries)
+      responses:
+        "200":
+          description: Every registration, confirmation, falsification, quarantine, and rejection.
+  /healthz:
+    get:
+      summary: Liveness and registered claim ids
+      responses:
+        "200":
+          description: OK

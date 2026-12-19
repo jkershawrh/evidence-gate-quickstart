@@ -1,0 +1,14 @@
+# Preregistered claims: the acceptance criteria exist BEFORE the measurements.
+# A claim not in this file (or the /register API) has no evidence path at all.
+
+claims:
+  - claim_id: latency-p95-under-500ms
+    description: p95 end-to-end latency of the demo path
+    threshold: 500      # milliseconds
+    direction: at_most
+    producer: benchmark-harness-v1
+  - claim_id: accuracy-at-least-90
+    description: classification accuracy on the held-out set
+    threshold: 90       # percent
+    direction: at_least
+    producer: eval-harness-v1
