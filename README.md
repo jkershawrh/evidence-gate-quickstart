@@ -1,4 +1,5 @@
 # Prove It Before You Claim It
+> ✅ Published on [docs.redhat.com/learn/ai-quickstarts](https://www.docs.redhat.com/learn/ai-quickstarts) — part of the **Red Hat AI Quickstart** catalog. Source: `rhpds/showroom` via `ai-quickstart-pub`.
 
 Deploy an evidence gate on OpenShift that enforces preregistration — claims declare their bar before any measurement, and falsification sticks.
 
